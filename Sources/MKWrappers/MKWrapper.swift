@@ -49,7 +49,6 @@ extension NSAttributedString: MKCompatible {}
 // MARK: - UIKit 类型
 extension UIFont: MKCompatible { }
 extension UIImage: MKCompatible { }
-extension UIColor: MKCompatible { }
 extension UIView: MKCompatible { }
 extension UIViewController: MKCompatible { }
 extension CAGradientLayer: MKCompatible { }
