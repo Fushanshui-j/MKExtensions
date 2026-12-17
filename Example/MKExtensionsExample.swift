@@ -5,6 +5,10 @@ import MKExtensions
 final class MKExtensionsExample: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
+        navigationItem.title = "字体与边框"
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "数据工具", primaryAction: UIAction { [weak self] _ in
+            self?.navigationController?.pushViewController(MKWrappersExample(), animated: true)
+        })
         view.backgroundColor = .systemBackground
         let title = UILabel(text: "点击切换边框", textColor: .label, font: .appSemibold(ofSize: 24))
         let card = UIButton(type: .system)

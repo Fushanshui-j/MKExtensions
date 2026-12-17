@@ -2,6 +2,30 @@
 
 基础类型、文件、版本工具、UIKit 控件、图片和 SwiftUI 字体扩展。支持 iOS 16 及以上，Swift Package 使用 Swift 工具链 6.2 及以上。
 
+## 运行完整示例
+
+```bash
+git clone https://github.com/Fushanshui-j/MKExtensions.git
+open MKExtensions/Example/MKExtensionsExample.xcodeproj
+```
+
+用支持 Swift 6.2 的 Xcode 打开[示例工程](Example/MKExtensionsExample.xcodeproj)，选择 **MKExtensionsExample** 和 iOS 16 或更高版本的 iPhone 模拟器，按 **⌘R**。工程直接引用仓库内的组件源码。首次解析第三方依赖时需要联网，真机运行还需选择签名团队。
+
+[查看完整示例源码](Example/Example.swift) · 集成到已有 App 时，只需参考页面和调用逻辑，保留自己项目的 App 入口。
+
+<img src="Docs/Example.jpg" width="280" alt="MKExtensions 示例在 iPhone 模拟器中的运行效果">
+
+### 操作步骤与预期结果
+
+入口用一个导航控制器串起两份示例，运行时只需安装 MKExtensions 一个产品。
+
+| 页面 | 可操作的示例 | 源码 |
+| --- | --- | --- |
+| 字体与边框 | 点击卡片切换边框，比较三种 SwiftUI 字重与 UIKit 标题，观察本地版本记录 | [MKExtensionsExample.swift](Example/MKExtensionsExample.swift) |
+| 数据工具 | 点击右上角查看 JSON 排序、UTF-8 截断和字节数格式化 | [MKWrappersExample.swift](Example/MKWrappersExample.swift) |
+
+查找实现时，直接在系统类型上调用的成员放在 [Extensions](Sources/Extensions)，需要 `.mk` 的成员放在 [MKWrappers](Sources/MKWrappers)。例如 `UIColor.hexString("#3182CE")` 直接创建颜色，`"你好Swift".mk.truncate(maxBytes: 6)` 则走字符串包装器。
+
 ## 从 MKFoundation 和 MKUIKit 迁移
 
 移除两个旧产品和包引用，添加 MKExtensions，将旧 import 合并为一行 `import MKExtensions`。颜色转换改用 `UIColor.hexString(_:_:)` 和 `UIColor.hex(_:_:)`。苹方的超轻、细和轻字重便捷方法已移除。请勿同时链接新旧库。
@@ -111,10 +135,10 @@ func requestJSON() throws -> String? {
 
 ## 示例二 · 原生类型扩展与版本工具
 
-将 [Example/MKExtensionsExample.swift](Example/MKExtensionsExample.swift) 加入已有 UIKit 示例应用的 target。在 SceneDelegate 已创建 window 后、调用 makeKeyAndVisible() 前设置根控制器。
+右上角「数据工具」会打开另一个页面。请同时将 [MKExtensionsExample.swift](Example/MKExtensionsExample.swift) 和 [MKWrappersExample.swift](Example/MKWrappersExample.swift) 加入已有 UIKit 示例应用的 target。在 SceneDelegate 已创建 window 后、调用 makeKeyAndVisible() 前设置根控制器。
 
 ```swift
-window?.rootViewController = MKExtensionsExample()
+window?.rootViewController = UINavigationController(rootViewController: MKExtensionsExample())
 ```
 
 点击卡片，在蓝色虚线与双色渐变之间切换。下面三行是嵌入 UIKit 的 SwiftUI 字体。旋转屏幕后检查边框是否跟随卡片宽度。用时应显示 01:01:01。首次记录版本后重新打开页面，首次标记变为 false。示例只写 demo.version。
