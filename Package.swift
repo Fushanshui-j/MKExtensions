@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "MKFoundation",
+    name: "MKExtensions",
     platforms: [.iOS(.v16)],
-    products: [.library(name: "MKFoundation", targets: ["MKFoundation"])],
+    products: [.library(name: "MKExtensions", targets: ["MKExtensions"])],
     dependencies: [],
     targets: [
-        .target(name: "MKFoundation", dependencies: [])
+        .target(name: "MKExtensions", dependencies: [], path: "Sources")
     ]
 )

@@ -1,32 +1,38 @@
-# MKFoundation
+# MKExtensions
 
-基础类型、文件和版本工具。支持 iOS 16 及以上，Swift Package 使用 Swift 工具链 6.2 及以上。
+基础类型、文件、版本工具、UIKit 控件、图片和 SwiftUI 字体扩展。支持 iOS 16 及以上，Swift Package 使用 Swift 工具链 6.2 及以上。
+
+## 从 MKFoundation 和 MKUIKit 迁移
+
+移除两个旧产品和包引用，添加 MKExtensions，将旧 import 合并为一行 `import MKExtensions`。原有 `.mk`、UIKit 和 SwiftUI 扩展调用保持不变。请勿同时链接新旧库。
+
+`Sources/Extensions` 放直接扩展和通用工具，`Sources/MKWrappers` 放包装类型和其扩展。两个目录共用一个模块。
 
 ## 集成
 
 ### Swift Package Manager
 
-在 Xcode 的 Add Package Dependencies 中输入 `https://github.com/Fushanshui-j/MKFoundation.git`，选择分支 `master`，将 `MKFoundation` 添加到 App Target。手写 Package.swift 时，分别加入以下两项。
+在 Xcode 的 Add Package Dependencies 中输入 `https://github.com/Fushanshui-j/MKExtensions.git`，选择分支 `master`，将 `MKExtensions` 添加到 App Target。手写 Package.swift 时，分别加入以下两项。
 
 ```swift
 // Package.dependencies
-.package(url: "https://github.com/Fushanshui-j/MKFoundation.git", branch: "master")
+.package(url: "https://github.com/Fushanshui-j/MKExtensions.git", branch: "master")
 
 // target.dependencies
-.product(name: "MKFoundation", package: "MKFoundation")
+.product(name: "MKExtensions", package: "MKExtensions")
 ```
 
 ### CocoaPods
 
 ```ruby
-pod 'MKFoundation', :git => 'https://github.com/Fushanshui-j/MKFoundation.git', :branch => 'master'
+pod 'MKExtensions', :git => 'https://github.com/Fushanshui-j/MKExtensions.git', :branch => 'master'
 ```
 
 执行 `pod install` 后打开工作区。两种方式任选其一。
 
-## 运行示例
+## 示例一 · 基础类型和版本
 
-将 [Example/MKExample.swift](Example/MKExample.swift) 加入已有 UIKit 示例应用的 target。在 SceneDelegate 已创建 window 后、调用 makeKeyAndVisible() 前设置根控制器。
+将 [Example/MKFoundationExample.swift](Example/MKFoundationExample.swift) 加入已有 UIKit 示例应用的 target。在 SceneDelegate 已创建 window 后、调用 makeKeyAndVisible() 前设置根控制器。
 
 ```swift
 window?.rootViewController = MKFoundationExample()
@@ -37,7 +43,7 @@ window?.rootViewController = MKFoundationExample()
 ## 版本升级引导
 
 ```swift
-import MKFoundation
+import MKExtensions
 
 let version = MKVersion()
 if version.isFirstLaunch || version.isUpdated {
@@ -54,7 +60,7 @@ print(MKVersion.compare("1.2", "1.2.0") == .orderedSame)
 
 ```swift
 import Foundation
-import MKFoundation
+import MKExtensions
 
 let file = URL(fileURLWithPath: "exports/report.pdf".mk.appendDocumentDir)
 print(file.mk.fileSizeString ?? "文件不可读")
@@ -77,7 +83,7 @@ print("你好Swift".mk.truncate(maxBytes: 6))
 
 ```swift
 import Foundation
-import MKFoundation
+import MKExtensions
 
 struct Search: Encodable {
     let page: Int
@@ -102,3 +108,89 @@ func requestJSON() throws -> String? {
 | 2.0 | 1.9 | `isDowngraded` 为 true |
 
 需要演示升级时，把 Example 中的版本从 1.10 改为 1.11，在 `markCurrentVersion()` 之前读取 `isUpdated`。只改变构建号不会触发营销版本升级。
+
+## 示例二 · UIKit 与 SwiftUI
+
+将 [Example/MKUIKitExample.swift](Example/MKUIKitExample.swift) 加入已有 UIKit 示例应用的 target。在 SceneDelegate 已创建 window 后、调用 makeKeyAndVisible() 前设置根控制器。
+
+```swift
+window?.rootViewController = MKUIKitExample()
+```
+
+点击卡片，在蓝色虚线与双色渐变之间切换。下面三行是嵌入 UIKit 的 SwiftUI 字体。旋转屏幕后检查边框是否跟随卡片宽度。
+
+## UIKit 与 SwiftUI 共用字体
+
+```swift
+import UIKit
+import SwiftUI
+import MKExtensions
+
+let label = UILabel(text: "标题", textColor: .label, font: .appSemibold24)
+let subtitle = Text("副标题").font(.appMedium16)
+let finePrint = UIFont.appRegular(ofSize: 12.5)
+```
+
+| 字重 | UIKit 和 SwiftUI 属性范围 | 字体 |
+| --- | --- | --- |
+| 常规 | .appRegular1 … .appRegular100 | PingFangSC-Regular |
+| 中黑 | .appMedium1 … .appMedium100 | PingFangSC-Medium |
+| 半粗 | .appSemibold1 … .appSemibold100 | PingFangSC-Semibold |
+
+每个整数点数都有属性。SwiftUI 的 Font 使用同名 UIFont 构造。字体缺失时回退系统字体。这些是固定点数，需要动态字体时可以使用 UIFontMetrics.default.scaledFont(for:)。
+
+## 视图装饰
+
+```swift
+import UIKit
+import MKExtensions
+
+let card = UIView()
+card.mk.cornerRadius = 12
+card.mk.setDashedBorder(color: UIColor.mk.hexString("#3182CE"), lineWidth: 2)
+card.mk.removeDashedBorder()
+card.mk.setLinearGradientBorder(colors: [.systemPink, .systemBlue],
+                                direction: .leftToRight, lineWidth: 2)
+```
+
+同类边框重复设置会更新已有图层。两种边框可以共存，切换样式时先移除上一种。渐变至少传两种颜色。支持 topToBottom、leftToRight、upleftToLowright 和 uprightToLowleft。也可以在 UIView 上指定 startPoint、endPoint。
+
+## 其他常用操作
+
+| 需求 | 入口 |
+| --- | --- |
+| 旋转与停止 | view.mk.startRotating()、view.mk.stopRotating() |
+| 心跳、抖动 | view.mk.startHeartbeat()、view.mk.stopHeartbeat()、view.mk.shake() |
+| 截图与取色 | view.mk.snapshotImage()、image.mk.dominantColors(maxCount: 3) |
+| 限制 JPEG 大小 | image.mk.compressImage(maxSizeKB: 200)，失败返回 nil |
+| 文本高度 | "标题".mk.height(thatFitsWidth: 120, font: .appRegular16) |
+| 按钮加载 | button.showActivityIndicator()、button.hideActivityIndicator() |
+
+在主线程操作视图。截图前完成布局，阴影需避免被父视图裁剪。displayMode 仅记录通过 .mk.push 和 .mk.present 发起的导航。
+
+## 示例中的三个关键步骤
+
+1. `card.mk.cornerRadius = 14` 设置控件圆角，未指定边框圆角时边框跟随宿主。布局交给 Auto Layout，边框图层不占用布局空间。
+2. 选择渐变时先删除虚线，再添加渐变。若复用 cell 时某条数据不需要边框，需要同时清除旧边框，避免继承上一条数据的样式。
+3. `UIHostingController` 作为子控制器显示三行 SwiftUI 文本。直接在 SwiftUI 页面用 `.font(.appMedium18)` 即可，无需手动创建宿主。
+
+### 可复用卡片
+
+```swift
+import UIKit
+import MKExtensions
+
+@MainActor
+func configure(_ card: UIView, selected: Bool) {
+    card.mk.removeDashedBorder()
+    card.mk.removeLinearGradientBorder()
+    if selected {
+        card.mk.setLinearGradientBorder(colors: [.systemOrange, .systemRed],
+                                        direction: .leftToRight, lineWidth: 2)
+    } else {
+        card.mk.setDashedBorder(color: .separator, style: .dotted(spacing: 4))
+    }
+}
+```
+
+`UIColor.mk.hexString("#3182CE", 0.5)` 的透明度单独传入，支持三位或六位 RGB，无法解析时返回透明色。

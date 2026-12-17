@@ -1,5 +1,5 @@
 import UIKit
-import MKFoundation
+import MKExtensions
 
 final class MKFoundationExample: UIViewController {
     override func viewDidLoad() {
