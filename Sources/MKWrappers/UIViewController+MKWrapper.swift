@@ -1,11 +1,5 @@
 import UIKit
 
-public enum MKViewControllerDisplayMode {
-    case none
-    case push
-    case present
-}
-
 @MainActor private var viewControllerDisplayModeKey: Void?
 @MainActor public extension MKWrapper where Base: UIViewController {
     /// UIViewController 的显示方式:none,push,present, 默认为 none.

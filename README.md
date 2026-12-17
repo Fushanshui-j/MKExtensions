@@ -4,7 +4,7 @@
 
 ## 从 MKFoundation 和 MKUIKit 迁移
 
-移除两个旧产品和包引用，添加 MKExtensions，将旧 import 合并为一行 `import MKExtensions`。原有 `.mk`、UIKit 和 SwiftUI 扩展调用保持不变。请勿同时链接新旧库。
+移除两个旧产品和包引用，添加 MKExtensions，将旧 import 合并为一行 `import MKExtensions`。颜色转换改用 `UIColor.hexString(_:_:)` 和 `UIColor.hex(_:_:)`。苹方的超轻、细和轻字重便捷方法已移除。请勿同时链接新旧库。
 
 `Sources/Extensions` 放直接扩展和通用工具，`Sources/MKWrappers` 放包装类型和其扩展。两个目录共用一个模块。
 
@@ -30,15 +30,15 @@ pod 'MKExtensions', :git => 'https://github.com/Fushanshui-j/MKExtensions.git', 
 
 执行 `pod install` 后打开工作区。两种方式任选其一。
 
-## 示例一 · 基础类型和版本
+## 示例一 · MKWrapper 扩展
 
-将 [Example/MKFoundationExample.swift](Example/MKFoundationExample.swift) 加入已有 UIKit 示例应用的 target。在 SceneDelegate 已创建 window 后、调用 makeKeyAndVisible() 前设置根控制器。
+将 [Example/MKWrappersExample.swift](Example/MKWrappersExample.swift) 加入已有 UIKit 示例应用的 target。在 SceneDelegate 已创建 window 后、调用 makeKeyAndVisible() 前设置根控制器。
 
 ```swift
-window?.rootViewController = MKFoundationExample()
+window?.rootViewController = MKWrappersExample()
 ```
 
-重新打开页面，首次记录从 true 变为 false。版本比较应为 true，JSON 的 a 排在 z 前，用时显示 01:01:01，截断结果为“你好”。示例只写 demo.version。
+检查蓝色文本中 JSON 的 a 是否排在 z 前、截断结果是否为“你好”，以及文件大小是否按系统区域格式化。示例通过 UIColor.hexString 设置文字颜色，通过 .mk 调用字典、字符串和整数扩展。
 
 ## 版本升级引导
 
@@ -107,17 +107,17 @@ func requestJSON() throws -> String? {
 | 1.2.0 | 1.2 | 升级与降级均为 false |
 | 2.0 | 1.9 | `isDowngraded` 为 true |
 
-需要演示升级时，把 Example 中的版本从 1.10 改为 1.11，在 `markCurrentVersion()` 之前读取 `isUpdated`。只改变构建号不会触发营销版本升级。
+需要演示升级时，把 MKExtensionsExample 中的版本从 1.10 改为 1.11，在 `markCurrentVersion()` 之前读取 `isUpdated`。只改变构建号不会触发营销版本升级。
 
-## 示例二 · UIKit 与 SwiftUI
+## 示例二 · 原生类型扩展与版本工具
 
-将 [Example/MKUIKitExample.swift](Example/MKUIKitExample.swift) 加入已有 UIKit 示例应用的 target。在 SceneDelegate 已创建 window 后、调用 makeKeyAndVisible() 前设置根控制器。
+将 [Example/MKExtensionsExample.swift](Example/MKExtensionsExample.swift) 加入已有 UIKit 示例应用的 target。在 SceneDelegate 已创建 window 后、调用 makeKeyAndVisible() 前设置根控制器。
 
 ```swift
-window?.rootViewController = MKUIKitExample()
+window?.rootViewController = MKExtensionsExample()
 ```
 
-点击卡片，在蓝色虚线与双色渐变之间切换。下面三行是嵌入 UIKit 的 SwiftUI 字体。旋转屏幕后检查边框是否跟随卡片宽度。
+点击卡片，在蓝色虚线与双色渐变之间切换。下面三行是嵌入 UIKit 的 SwiftUI 字体。旋转屏幕后检查边框是否跟随卡片宽度。用时应显示 01:01:01。首次记录版本后重新打开页面，首次标记变为 false。示例只写 demo.version。
 
 ## UIKit 与 SwiftUI 共用字体
 
@@ -129,6 +129,9 @@ import MKExtensions
 let label = UILabel(text: "标题", textColor: .label, font: .appSemibold24)
 let subtitle = Text("副标题").font(.appMedium16)
 let finePrint = UIFont.appRegular(ofSize: 12.5)
+let regular = Font.appRegular(ofSize: 12.5)
+let medium = Font.appMedium(ofSize: 16.5)
+let semibold = Font.appSemibold(ofSize: 21.5)
 ```
 
 | 字重 | UIKit 和 SwiftUI 属性范围 | 字体 |
@@ -147,7 +150,7 @@ import MKExtensions
 
 let card = UIView()
 card.mk.cornerRadius = 12
-card.mk.setDashedBorder(color: UIColor.mk.hexString("#3182CE"), lineWidth: 2)
+card.mk.setDashedBorder(color: UIColor.hexString("#3182CE"), lineWidth: 2)
 card.mk.removeDashedBorder()
 card.mk.setLinearGradientBorder(colors: [.systemPink, .systemBlue],
                                 direction: .leftToRight, lineWidth: 2)
@@ -170,7 +173,7 @@ card.mk.setLinearGradientBorder(colors: [.systemPink, .systemBlue],
 
 ## 示例中的三个关键步骤
 
-1. `card.mk.cornerRadius = 14` 设置控件圆角，未指定边框圆角时边框跟随宿主。布局交给 Auto Layout，边框图层不占用布局空间。
+1. `card.layer.cornerRadius = 14` 设置控件圆角，未指定边框圆角时边框跟随宿主。布局交给 Auto Layout，边框图层不占用布局空间。
 2. 选择渐变时先删除虚线，再添加渐变。若复用 cell 时某条数据不需要边框，需要同时清除旧边框，避免继承上一条数据的样式。
 3. `UIHostingController` 作为子控制器显示三行 SwiftUI 文本。直接在 SwiftUI 页面用 `.font(.appMedium18)` 即可，无需手动创建宿主。
 
@@ -193,4 +196,4 @@ func configure(_ card: UIView, selected: Bool) {
 }
 ```
 
-`UIColor.mk.hexString("#3182CE", 0.5)` 的透明度单独传入，支持三位或六位 RGB，无法解析时返回透明色。
+`UIColor.hexString("#3182CE", 0.5)` 的透明度单独传入，支持三位或六位 RGB，无法解析时返回透明色。

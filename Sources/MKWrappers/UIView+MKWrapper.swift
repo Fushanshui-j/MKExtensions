@@ -325,3 +325,26 @@ import UIKit
         }
     }
 }
+
+// MARK: - 边框
+@MainActor
+public extension MKWrapper where Base: UIView {
+    @discardableResult
+    func setDashedBorder(color: UIColor, lineWidth: CGFloat = 1, cornerRadius: CGFloat? = nil,
+                         style: MKDashedBorderStyle = .dashed(), dashPhase: CGFloat = 0,
+                         insets: UIEdgeInsets = .zero) -> Base {
+        base.setDashedBorder(color: color, lineWidth: lineWidth, cornerRadius: cornerRadius,
+                             style: style, dashPhase: dashPhase, insets: insets)
+    }
+
+    @discardableResult
+    func setLinearGradientBorder(colors: [UIColor], direction: MKGradientDirection,
+                                 lineWidth: CGFloat = 1, cornerRadius: CGFloat? = nil,
+                                 locations: [NSNumber]? = nil, insets: UIEdgeInsets = .zero) -> Base {
+        base.setLinearGradientBorder(colors: colors, direction: direction, lineWidth: lineWidth,
+                                     cornerRadius: cornerRadius, locations: locations, insets: insets)
+    }
+
+    func removeDashedBorder() { base.removeDashedBorder() }
+    func removeLinearGradientBorder() { base.removeLinearGradientBorder() }
+}

@@ -309,3 +309,17 @@ public extension Font {
     static var appSemibold99: Font { Font(UIFont.appSemibold99) }
     static var appSemibold100: Font { Font(UIFont.appSemibold100) }
 }
+
+public extension Font {
+    static func appRegular(ofSize size: CGFloat) -> Font {
+        Font(UIFont.appRegular(ofSize: size))
+    }
+
+    static func appMedium(ofSize size: CGFloat) -> Font {
+        Font(UIFont.appMedium(ofSize: size))
+    }
+
+    static func appSemibold(ofSize size: CGFloat) -> Font {
+        Font(UIFont.appSemibold(ofSize: size))
+    }
+}

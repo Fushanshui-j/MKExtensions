@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 // MARK: - 前缀类型的声明及协议定义
 // 前缀类型
@@ -44,3 +45,11 @@ extension FileManager: MKCompatible { }
 extension Int: MKCompatibleValue {}
 extension Timer: MKCompatible {}
 extension NSAttributedString: MKCompatible {}
+
+// MARK: - UIKit 类型
+extension UIFont: MKCompatible { }
+extension UIImage: MKCompatible { }
+extension UIColor: MKCompatible { }
+extension UIView: MKCompatible { }
+extension UIViewController: MKCompatible { }
+extension CAGradientLayer: MKCompatible { }

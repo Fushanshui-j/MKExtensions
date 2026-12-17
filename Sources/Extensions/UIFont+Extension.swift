@@ -331,27 +331,6 @@ public extension UIFont {
         create(name: "PingFangSC-Regular", size: size)
     }
 
-    /// 获取苹方简体-超轻样式字体
-    /// - Parameter size: 字体大小
-    /// - Returns: UIFont
-    static func pingFang_ultralight(_ size: CGFloat) -> UIFont {
-        create(name: "PingFangSC-Ultralight", size: size)
-    }
-
-    /// 获取苹方简体-细样式字体
-    /// - Parameter size: 字体大小
-    /// - Returns: UIFont
-    static func pingFang_thin(_ size: CGFloat) -> UIFont {
-        create(name: "PingFangSC-Thin", size: size)
-    }
-
-    /// 获取苹方简体-轻样式字体
-    /// - Parameter size: 字体大小
-    /// - Returns: UIFont
-    static func pingFang_light(_ size: CGFloat) -> UIFont {
-        create(name: "PingFangSC-Light", size: size)
-    }
-
     /// 获取苹方简体-中黑样式字体
     /// - Parameter size: 字体大小
     /// - Returns: UIFont
