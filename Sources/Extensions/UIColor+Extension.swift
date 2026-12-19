@@ -34,11 +34,16 @@ public extension UIColor {
         return color(Double(hex >> 16), Double((hex >> 8) & 255), Double(hex & 255), alpha)
     }
 
+    /// 接受三位或六位 RGB 字符串，可带 #、0x 或 0X 前缀。格式无效时返回透明色。
     static func hexString(_ value: String, _ alpha: Double = 1) -> UIColor {
         var digits = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        if digits.hasPrefix("#") { digits.removeFirst() }
+        if digits.hasPrefix("#") {
+            digits.removeFirst()
+        } else if digits.hasPrefix("0x") || digits.hasPrefix("0X") {
+            digits.removeFirst(2)
+        }
         if digits.count == 3 { digits = digits.map { "\($0)\($0)" }.joined() }
-        guard digits.count == 6, let rgb = Int(digits, radix: 16) else { return .clear }
+        guard digits.count == 6, digits.allSatisfy(\.isHexDigit), let rgb = Int(digits, radix: 16) else { return .clear }
         return hex(rgb, alpha)
     }
 

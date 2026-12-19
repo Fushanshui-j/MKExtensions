@@ -10,7 +10,8 @@ public enum MKGradientDirection {
     /// 从右上角到左下角
     case uprightToLowleft
 
-    var startPoint: CGPoint {
+    /// 渐变起点，使用 CAGradientLayer 的单位坐标。
+    public var startPoint: CGPoint {
         switch self {
         case .topToBottom:
             return .zero
@@ -23,7 +24,8 @@ public enum MKGradientDirection {
         }
     }
 
-    var endPoint: CGPoint {
+    /// 渐变终点，使用 CAGradientLayer 的单位坐标。
+    public var endPoint: CGPoint {
         switch self {
         case .topToBottom:
             return CGPoint(x: 0.0, y: 1.0)

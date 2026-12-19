@@ -24,6 +24,8 @@ open MKExtensions/Example/MKExtensionsExample.xcodeproj
 | 字体与边框 | 点击卡片切换边框，比较三种 SwiftUI 字重与 UIKit 标题，观察本地版本记录 | [MKExtensionsExample.swift](Example/MKExtensionsExample.swift) |
 | 数据工具 | 点击右上角查看 JSON 排序、UTF-8 截断和字节数格式化 | [MKWrappersExample.swift](Example/MKWrappersExample.swift) |
 
+`UIColor.hexString` 支持三位或六位 RGB，例如 `"#369"`、`"336699"` 和 `"0x336699"`。前缀也可以用 `0X`。无效输入返回透明色。
+
 查找实现时，直接在系统类型上调用的成员放在 [Extensions](Sources/Extensions)，需要 `.mk` 的成员放在 [MKWrappers](Sources/MKWrappers)。例如 `UIColor.hexString("#3182CE")` 直接创建颜色，`"你好Swift".mk.truncate(maxBytes: 6)` 则走字符串包装器。
 
 ## 从 MKFoundation 和 MKUIKit 迁移
@@ -179,6 +181,8 @@ card.mk.removeDashedBorder()
 card.mk.setLinearGradientBorder(colors: [.systemPink, .systemBlue],
                                 direction: .leftToRight, lineWidth: 2)
 ```
+
+自定义渐变图层时，可将 `MKGradientDirection` 的 `startPoint` 和 `endPoint` 直接赋给 `CAGradientLayer` 的同名属性。
 
 同类边框重复设置会更新已有图层。两种边框可以共存，切换样式时先移除上一种。渐变至少传两种颜色。支持 topToBottom、leftToRight、upleftToLowright 和 uprightToLowleft。也可以在 UIView 上指定 startPoint、endPoint。
 
