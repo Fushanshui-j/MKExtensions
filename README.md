@@ -2,37 +2,7 @@
 
 基础类型、文件、版本工具、UIKit 控件、图片和 SwiftUI 字体扩展。支持 iOS 16 及以上，Swift Package 使用 Swift 工具链 6.2 及以上。
 
-## 运行完整示例
-
-```bash
-git clone https://github.com/Fushanshui-j/MKExtensions.git
-open MKExtensions/Example/MKExtensionsExample.xcodeproj
-```
-
-用支持 Swift 6.2 的 Xcode 打开[示例工程](Example/MKExtensionsExample.xcodeproj)，选择 **MKExtensionsExample** 和 iOS 16 或更高版本的 iPhone 模拟器，按 **⌘R**。工程直接引用仓库内的组件源码。首次解析第三方依赖时需要联网，真机运行还需选择签名团队。
-
-[查看完整示例源码](Example/Example.swift) · 集成到已有 App 时，只需参考页面和调用逻辑，保留自己项目的 App 入口。
-
-<img src="Docs/Example.jpg" width="280" alt="MKExtensions 示例在 iPhone 模拟器中的运行效果">
-
-### 操作步骤与预期结果
-
-入口用一个导航控制器串起两份示例，运行时只需安装 MKExtensions 一个产品。
-
-| 页面 | 可操作的示例 | 源码 |
-| --- | --- | --- |
-| 字体与边框 | 点击卡片切换边框，比较三种 SwiftUI 字重与 UIKit 标题，观察本地版本记录 | [MKExtensionsExample.swift](Example/MKExtensionsExample.swift) |
-| 数据工具 | 点击右上角查看 JSON 排序、UTF-8 截断和字节数格式化 | [MKWrappersExample.swift](Example/MKWrappersExample.swift) |
-
-`UIColor.hexString` 支持三位或六位 RGB，例如 `"#369"`、`"336699"` 和 `"0x336699"`。前缀也可以用 `0X`。无效输入返回透明色。
-
-查找实现时，直接在系统类型上调用的成员放在 [Extensions](Sources/Extensions)，需要 `.mk` 的成员放在 [MKWrappers](Sources/MKWrappers)。例如 `UIColor.hexString("#3182CE")` 直接创建颜色，`"你好Swift".mk.truncate(maxBytes: 6)` 则走字符串包装器。
-
-## 从 MKFoundation 和 MKUIKit 迁移
-
-移除两个旧产品和包引用，添加 MKExtensions，将旧 import 合并为一行 `import MKExtensions`。颜色转换改用 `UIColor.hexString(_:_:)` 和 `UIColor.hex(_:_:)`。苹方的超轻、细和轻字重便捷方法已移除。请勿同时链接新旧库。
-
-`Sources/Extensions` 放直接扩展和通用工具，`Sources/MKWrappers` 放包装类型和其扩展。两个目录共用一个模块。
+[集成](#集成) · [快速开始](#快速开始) · [公开接口](#公开接口) · [运行示例](#运行示例) · [常见问题](#常见问题)
 
 ## 集成
 
@@ -56,7 +26,17 @@ pod 'MKExtensions', :git => 'https://github.com/Fushanshui-j/MKExtensions.git', 
 
 执行 `pod install` 后打开工作区。两种方式任选其一。
 
-## 示例一 · MKWrapper 扩展
+## 快速开始
+
+把下面这段放进页面里就能看到效果。完整交互见 [示例源码](Example/MKExtensions/MKExtensionsExample.swift)。
+
+```swift
+window?.rootViewController = MKWrappersExample()
+```
+
+## 公开接口
+
+### 示例一 · MKWrapper 扩展
 
 将 [Example/MKWrappersExample.swift](Example/MKWrappersExample.swift) 加入已有 UIKit 示例应用的 target。在 SceneDelegate 已创建 window 后、调用 makeKeyAndVisible() 前设置根控制器。
 
@@ -66,7 +46,7 @@ window?.rootViewController = MKWrappersExample()
 
 检查蓝色文本中 JSON 的 a 是否排在 z 前、截断结果是否为“你好”，以及文件大小是否按系统区域格式化。示例通过 UIColor.hexString 设置文字颜色，通过 .mk 调用字典、字符串和整数扩展。
 
-## 版本升级引导
+### 版本升级引导
 
 ```swift
 import MKExtensions
@@ -82,7 +62,7 @@ print(MKVersion.compare("1.2", "1.2.0") == .orderedSame)
 
 默认从主 Bundle 读取营销版本和构建号。实例的 previous 每次读取 UserDefaults 中的 STORED_VERSION，标记后立即变化。首次表示没有记录，降级单独用 isDowngraded 判断。可通过 init(version:defaults:key:) 隔离测试和不同账户。比较仅支持点分十进制版本，缺失段补零，不解析 beta。
 
-## 用 .mk 处理数据
+### 用 .mk 处理数据
 
 ```swift
 import Foundation
@@ -105,7 +85,7 @@ print("你好Swift".mk.truncate(maxBytes: 6))
 
 自定义类型可以遵守 MKCompatible（类）或 MKCompatibleValue（值类型），再为 MKWrapper where Base == 自己的类型添加方法。
 
-## 从模型到请求参数
+### 从模型到请求参数
 
 ```swift
 import Foundation
@@ -135,7 +115,7 @@ func requestJSON() throws -> String? {
 
 需要演示升级时，把 MKExtensionsExample 中的版本从 1.10 改为 1.11，在 `markCurrentVersion()` 之前读取 `isUpdated`。只改变构建号不会触发营销版本升级。
 
-## 示例二 · 原生类型扩展与版本工具
+### 示例二 · 原生类型扩展与版本工具
 
 右上角「数据工具」会打开另一个页面。请同时将 [MKExtensionsExample.swift](Example/MKExtensionsExample.swift) 和 [MKWrappersExample.swift](Example/MKWrappersExample.swift) 加入已有 UIKit 示例应用的 target。在 SceneDelegate 已创建 window 后、调用 makeKeyAndVisible() 前设置根控制器。
 
@@ -145,7 +125,7 @@ window?.rootViewController = UINavigationController(rootViewController: MKExtens
 
 点击卡片，在蓝色虚线与双色渐变之间切换。下面三行是嵌入 UIKit 的 SwiftUI 字体。旋转屏幕后检查边框是否跟随卡片宽度。用时应显示 01:01:01。首次记录版本后重新打开页面，首次标记变为 false。示例只写 demo.version。
 
-## UIKit 与 SwiftUI 共用字体
+### UIKit 与 SwiftUI 共用字体
 
 ```swift
 import UIKit
@@ -168,7 +148,7 @@ let semibold = Font.appSemibold(ofSize: 21.5)
 
 每个整数点数都有属性。SwiftUI 的 Font 使用同名 UIFont 构造。字体缺失时回退系统字体。这些是固定点数，需要动态字体时可以使用 UIFontMetrics.default.scaledFont(for:)。
 
-## 视图装饰
+### 视图装饰
 
 ```swift
 import UIKit
@@ -186,7 +166,7 @@ card.mk.setLinearGradientBorder(colors: [.systemPink, .systemBlue],
 
 同类边框重复设置会更新已有图层。两种边框可以共存，切换样式时先移除上一种。渐变至少传两种颜色。支持 topToBottom、leftToRight、upleftToLowright 和 uprightToLowleft。也可以在 UIView 上指定 startPoint、endPoint。
 
-## 其他常用操作
+### 其他常用操作
 
 | 需求 | 入口 |
 | --- | --- |
@@ -199,7 +179,7 @@ card.mk.setLinearGradientBorder(colors: [.systemPink, .systemBlue],
 
 在主线程操作视图。截图前完成布局，阴影需避免被父视图裁剪。displayMode 仅记录通过 .mk.push 和 .mk.present 发起的导航。
 
-## 示例中的三个关键步骤
+### 示例中的三个关键步骤
 
 1. `card.layer.cornerRadius = 14` 设置控件圆角，未指定边框圆角时边框跟随宿主。布局交给 Auto Layout，边框图层不占用布局空间。
 2. 选择渐变时先删除虚线，再添加渐变。若复用 cell 时某条数据不需要边框，需要同时清除旧边框，避免继承上一条数据的样式。
@@ -225,3 +205,36 @@ func configure(_ card: UIView, selected: Bool) {
 ```
 
 `UIColor.hexString("#3182CE", 0.5)` 的透明度单独传入，支持三位或六位 RGB，无法解析时返回透明色。
+
+## 运行示例
+
+```bash
+git clone https://github.com/Fushanshui-j/MKExtensions.git
+open MKExtensions/Example/MKExtensionsExample.xcodeproj
+```
+
+用支持 Swift 6.2 的 Xcode 打开[示例工程](Example/MKExtensionsExample.xcodeproj)，选择 **MKExtensionsExample** 和 iOS 16 或更高版本的 iPhone 模拟器，按 **⌘R**。工程直接引用仓库内的组件源码。首次解析第三方依赖时需要联网，真机运行还需选择签名团队。
+
+[查看完整示例源码](Example/MKExtensions/Example.swift) · 集成到已有 App 时，只需参考页面和调用逻辑，保留自己项目的 App 入口。
+
+<img src="Docs/Example.jpg" width="280" alt="MKExtensions 示例在 iPhone 模拟器中的运行效果">
+
+### 操作步骤与预期结果
+
+入口用一个导航控制器串起两份示例，运行时只需安装 MKExtensions 一个产品。
+
+| 页面 | 可操作的示例 | 源码 |
+| --- | --- | --- |
+| 字体与边框 | 点击卡片切换边框，比较三种 SwiftUI 字重与 UIKit 标题，观察本地版本记录 | [MKExtensionsExample.swift](Example/MKExtensions/MKExtensionsExample.swift) |
+| 数据工具 | 点击右上角查看 JSON 排序、UTF-8 截断和字节数格式化 | [MKWrappersExample.swift](Example/MKExtensions/MKWrappersExample.swift) |
+
+`UIColor.hexString` 支持三位或六位 RGB，例如 `"#369"`、`"336699"` 和 `"0x336699"`。前缀也可以用 `0X`。无效输入返回透明色。
+
+查找实现时，直接在系统类型上调用的成员放在 [Extensions](MKExtensions/Classes/Extensions)，需要 `.mk` 的成员放在 [MKWrappers](MKExtensions/Classes/MKWrappers)。例如 `UIColor.hexString("#3182CE")` 直接创建颜色，`"你好Swift".mk.truncate(maxBytes: 6)` 则走字符串包装器。
+
+CocoaPods 示例打开 `Example/MKExtensions.xcworkspace`。Swift Package Manager 示例打开 `Example/MKExtensionsExample.xcodeproj`。
+
+## 常见问题
+
+示例默认使用本地路径集成。改到业务工程时，按上面的集成方式选择 Swift Package Manager 或 CocoaPods，两种方式不要同时引入同一组件。
+

@@ -7,6 +7,6 @@ let package = Package(
     products: [.library(name: "MKExtensions", targets: ["MKExtensions"])],
     dependencies: [],
     targets: [
-        .target(name: "MKExtensions", dependencies: [], path: "Sources")
+        .target(name: "MKExtensions", dependencies: [], path: "MKExtensions/Classes")
     ]
 )

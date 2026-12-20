@@ -1,0 +1,16 @@
+PODS:
+  - MKExtensions (1.0.0)
+
+DEPENDENCIES:
+  - MKExtensions (from `../`)
+
+EXTERNAL SOURCES:
+  MKExtensions:
+    :path: "../"
+
+SPEC CHECKSUMS:
+  MKExtensions: cde524df8746893ab4a85ecd166f93049b55da34
+
+PODFILE CHECKSUM: b28f0b4e7c165e1c2bb727fefcdd01ec4f3549dc
+
+COCOAPODS: 1.17.0
