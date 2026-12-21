@@ -18,3 +18,18 @@ public extension Color {
         Color(uiColor: .hex(hex, alpha))
     }
 }
+
+public extension ShapeStyle where Self == Color {
+    /// 完全随机的 RGB 颜色
+    static var random: Color {
+        Color.random
+    }
+
+    static func hexString(_ hexString: String, _ alpha: Double = 1.0) -> Color {
+        Color.hexString(hexString, alpha)
+    }
+
+    static func hex(_ hex: Int, _ alpha: Double = 1.0) -> Color {
+        Color.hex(hex, alpha)
+    }
+}
